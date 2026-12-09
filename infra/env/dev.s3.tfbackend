@@ -1,2 +1,5 @@
-bucket         = "yelb-tf-state-dev-96454"
-dynamodb_table = "yelb-tf-locks-dev"
+bucket       = "yelb-tf-state-dev-138086456914"
+key          = "infra/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true
