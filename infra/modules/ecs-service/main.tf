@@ -15,7 +15,56 @@ resource "aws_service_discovery_service" "this" {
 
     routing_policy = "MULTIVALUE"
   }
+}
 
+locals {
+  otel_env = var.enable_adot ? [
+    { name = "OTEL_SERVICE_NAME", value = var.name },
+    { name = "OTEL_EXPORTER_OTLP_ENDPOINT", value = "http://localhost:4318" },
+  ] : []
+
+  app_container = {
+    name         = var.name
+    image        = var.image
+    cpu          = var.cpu
+    memory       = var.memory
+    essential    = true
+    portMappings = [{ containerPort = var.container_port }]
+    environment  = concat(var.environment, local.otel_env)
+
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.this.name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = var.name
+      }
+    }
+  }
+
+  adot_container = {
+    name      = "aws-otel-collector"
+    image     = "public.ecr.aws/aws-observability/aws-otel-collector:v0.48.0"
+    essential = false
+    memory    = 128
+    environment = [
+      { name = "AOT_CONFIG_CONTENT", value = var.adot_config }
+    ]
+
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.this.name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "adot"
+      }
+    }
+  }
+
+  containers = concat(
+    [local.app_container],
+    var.enable_adot ? [local.adot_container] : []
+  )
 }
 
 resource "aws_ecs_task_definition" "this" {
@@ -23,26 +72,8 @@ resource "aws_ecs_task_definition" "this" {
   network_mode             = "awsvpc"
   requires_compatibilities = ["EC2"]
   execution_role_arn       = var.execution_role_arn
-  container_definitions = jsonencode([
-    {
-      name         = var.name
-      image        = var.image
-      cpu          = var.cpu
-      memory       = var.memory
-      essential    = true
-      portMappings = [{ containerPort = var.container_port }]
-      environment  = var.environment
-
-      logConfiguration = {
-        logDriver = "awslogs"
-        options = {
-          awslogs-group         = aws_cloudwatch_log_group.this.name
-          awslogs-region        = var.region
-          awslogs-stream-prefix = var.name
-        }
-      }
-  }])
-
+  task_role_arn            = var.task_role_arn
+  container_definitions    = jsonencode(local.containers)
 }
 
 resource "aws_ecs_service" "this" {

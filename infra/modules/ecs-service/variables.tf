@@ -79,3 +79,20 @@ variable "autoscaling" {
   })
   default = null
 }
+
+variable "task_role_arn" {
+  description = "ARN of the IAM role for ECS task"
+  default     = null
+}
+
+variable "enable_adot" {
+  description = "Add the ADOT collector sidecar to the task"
+  type        = bool
+  default     = false
+}
+
+variable "adot_config" {
+  description = "ADOT collector config (YAML), passed via AOT_CONFIG_CONTENT"
+  type        = string
+  default     = ""
+}

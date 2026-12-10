@@ -14,12 +14,14 @@ services:
   yelb-appserver:
     build: ./yelb-appserver
     image: yelb-appserver:local
+    environment:
+      - OTEL_SERVICE_NAME=yelb-appserver
+      - OTEL_TRACES_EXPORTER=console
     depends_on:
       - redis-server
       - yelb-db
     networks:
       - yelb-network
-
   redis-server:
     image: redis:4.0.2
     networks:

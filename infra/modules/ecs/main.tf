@@ -101,6 +101,33 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_role_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+resource "aws_iam_role" "ecs_task_role" {
+  name               = "${var.env}-ecs-task-role"
+  assume_role_policy = data.aws_iam_policy_document.ecs_execution_assume_role.json
+}
+
+data "aws_iam_policy_document" "ecs_task_telemetry" {
+  statement {
+    actions = [
+      "xray:PutTraceSegments",
+      "xray:PutTelemetryRecords",
+      "xray:GetSamplingRules",
+      "xray:GetSamplingTargets",
+    ]
+    resources = ["*"]
+  }
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+    resources = ["arn:aws:logs:*:*:log-group:/ecs/${var.env}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "ecs_task_telemetry" {
+  name   = "telemetry"
+  role   = aws_iam_role.ecs_task_role.id
+  policy = data.aws_iam_policy_document.ecs_task_telemetry.json
+}
+
 resource "aws_launch_template" "ecs_task_launch_template" {
   name          = "${var.env}-ecs-task-launch-template"
   image_id      = data.aws_ssm_parameter.ecs_ami.value

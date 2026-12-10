@@ -10,6 +10,24 @@
 #################################################################################
 
 require 'sinatra'
+require 'aws-sdk-dynamodb'
+require 'pg'
+require 'redis' 
+
+$stdout.sync = true
+
+require 'opentelemetry/sdk'
+require 'opentelemetry/exporter/otlp'
+require 'opentelemetry/instrumentation/sinatra'
+require 'opentelemetry/instrumentation/pg'
+require 'opentelemetry/instrumentation/redis'
+
+OpenTelemetry::SDK.configure do |c|
+  # service_name and endpoint SDK takes from OTEL_SERVICE_NAME / OTEL_EXPORTER_OTLP_ENDPOINT
+  c.use 'OpenTelemetry::Instrumentation::Sinatra'
+  c.use 'OpenTelemetry::Instrumentation::PG'
+  c.use 'OpenTelemetry::Instrumentation::Redis'
+end
 require 'aws-sdk-dynamodb' 
 require_relative 'modules/pageviews'
 require_relative 'modules/getvotes'

@@ -138,6 +138,9 @@ module "yelb_appserver" {
   service_discovery_namespace_id = module.ecs.service_discovery_namespace_id
   private_subnet_ids             = module.vpc.private_subnet_ids
   app_sg_id                      = module.ecs.app_sg_id
+  task_role_arn                  = module.ecs.ecs_task_role_arn
+  enable_adot                    = true
+  adot_config                    = file("${path.module}/config/otel-config.yaml")
 }
 
 module "yelb_ui" {
@@ -167,4 +170,16 @@ module "yelb_ui" {
   service_discovery_namespace_id = module.ecs.service_discovery_namespace_id
   private_subnet_ids             = module.vpc.private_subnet_ids
   app_sg_id                      = module.ecs.app_sg_id
+}
+
+module "ecs_observability" {
+  source = "./modules/ecs-observability"
+
+  env                     = var.env
+  region                  = var.region
+  cluster_name            = module.ecs.ecs_cluster_name
+  service_names           = ["yelb-ui", "yelb-appserver", "redis-server"]
+  alb_arn_suffix          = module.alb.alb_arn_suffix
+  target_group_arn_suffix = module.alb.target_group_arn_suffix
+  appserver_log_group     = "/ecs/${var.env}/yelb-appserver"
 }
