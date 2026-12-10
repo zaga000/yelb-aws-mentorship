@@ -27,3 +27,11 @@ variable "target_group_arn_suffix" {
 variable "appserver_log_group" {
   type = string
 }
+
+variable "capacity_provider_name" {
+  type = string
+}
+
+variable "asg_name" {
+  type = string
+}

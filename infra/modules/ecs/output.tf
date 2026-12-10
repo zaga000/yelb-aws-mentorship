@@ -27,3 +27,7 @@ output "ecs_cluster_name" {
 output "ecs_task_role_arn" {
   value = aws_iam_role.ecs_task_role.arn
 }
+
+output "asg_name" {
+  value = aws_autoscaling_group.ecs_task_asg.name
+}

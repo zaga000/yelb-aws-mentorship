@@ -182,4 +182,6 @@ module "ecs_observability" {
   alb_arn_suffix          = module.alb.alb_arn_suffix
   target_group_arn_suffix = module.alb.target_group_arn_suffix
   appserver_log_group     = "/ecs/${var.env}/yelb-appserver"
+  asg_name                = module.ecs.asg_name
+  capacity_provider_name  = module.ecs.capacity_provider_name
 }

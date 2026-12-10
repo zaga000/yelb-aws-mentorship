@@ -160,6 +160,8 @@ resource "aws_autoscaling_group" "ecs_task_asg" {
   max_size            = var.app_max_size
   min_size            = var.app_min_size
   vpc_zone_identifier = var.app_subnet_ids
+  enabled_metrics     = ["GroupInServiceInstances", "GroupDesiredCapacity"]
+
   launch_template {
     id      = aws_launch_template.ecs_task_launch_template.id
     version = "$Latest"
